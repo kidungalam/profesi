@@ -1,0 +1,10 @@
+# Backend Apps Script TIDAK boleh masuk repo publik (berisi ID template, logika akses, dll.)
+apps-script/*.gs
+apps-script/appsscript.json
+apps-script/CATATAN-FITUR.md
+.clasp.json
+.clasprc.json
+node_modules/
+.DS_Store
+*.log
+*.bak
