@@ -736,6 +736,8 @@
   .field-err input{ border-color:#D9644A !important; box-shadow:0 0 0 3px rgba(217,100,74,.15); }
   html[data-theme="dark"] .lg-error{ background:#3E1F1A; border-color:#7A3A2E; color:#F6B9AA; } html[data-theme="dark"] .lg-error.lock{ background:#3A2D12; border-color:#7A5E1F; color:#EFCB85; }
   @media (prefers-reduced-motion:reduce){ .lg-error.show, .login-card.shake{ animation:none; } }
+  /* Satu scrollbar saja: halaman di belakang landing/login tidak ikut bisa di-scroll */
+  html:has(.lp.open), html:has(.lp.open) body, html:has(.login-overlay.open), html:has(.login-overlay.open) body{ overflow:hidden !important; }
 </style>
 </head>
 <body>
@@ -3037,7 +3039,7 @@ async function apiFetch_(url, fnName, args, bolehUlang){
       var jaringan = (err && (err.name === "TypeError" || err.name === "AbortError"));
       if(jaringan && bolehUlang && percobaan < 2){ await new Promise(function(r){ setTimeout(r, 700); }); continue; }
       if(err && err.name === "AbortError") throw new Error("Server terlalu lama menjawab (batas waktu).");
-      if(err && err.name === "TypeError") throw new Error("Gagal menghubungi server. Periksa koneksi internet atau alamat API.");
+      if(err && err.name === "TypeError") throw new Error("koneksi ke server gagal (periksa alamat API dan akses deployment).");
       throw err;
     }
   }
