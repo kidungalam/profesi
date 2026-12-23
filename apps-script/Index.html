@@ -1983,7 +1983,8 @@
                 </select>
                 <label class="chk-item" style="white-space:nowrap;"><input type="checkbox" id="pelKBertugas" onchange="pelKReload()"> Hanya DPK bertugas tahun ini</label>
               </div>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <label class="chk-item" style="white-space:nowrap;" title="Hanya memengaruhi berkas ekspor; tabel di layar tetap menampilkan DPK aktif"><input type="checkbox" id="pelExpNonaktif"> Ekspor: sertakan DPK nonaktif</label>
                 <button class="btn btn-sm" onclick="pelExport('matriks','xlsx')" title="Matriks DPK x pelatihan">Ekspor Matriks</button>
                 <button class="btn btn-sm" onclick="pelExport('perpelatihan','xlsx')" title="Daftar sudah/belum per pelatihan (ikut filter)">Ekspor Per Pelatihan</button>
                 <button class="btn btn-sm" onclick="pelExport('terakhir','xlsx')">Ekspor Pelatihan Terakhir</button>
@@ -2005,7 +2006,7 @@
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 <button class="btn btn-sm" onclick="grpAll_('pel',true)">Buka semua</button>
                 <button class="btn btn-sm" onclick="grpAll_('pel',false)">Tutup semua</button>
-                <button class="btn btn-sm" onclick="pelExport('riwayat','xlsx')">Ekspor Riwayat</button>
+                <button class="btn btn-sm" onclick="pelRiwOpenExport()">Ekspor Riwayat</button>
                 <button class="btn btn-sm pel-admin" onclick="pelOpenImport()">Impor Excel</button>
                 <button class="btn btn-primary btn-sm pel-admin" onclick="pelOpenTambah()">+ Tambah Peserta Pelatihan</button>
               </div>
@@ -2844,6 +2845,23 @@
   </div>
 </div>
 <div class="tour-dim" id="tourDim"><div class="tour-spot" id="tourSpot"></div><div class="tour-card" id="tourCard"></div></div>
+<div class="modal-backdrop" id="modalExpRiw">
+  <div class="modal" style="width:460px; max-width:96vw;">
+    <div class="modal-head"><h3>Ekspor Riwayat Pelatihan</h3><div class="icon-btn" onclick="closeModal('modalExpRiw')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div></div>
+    <div class="modal-body">
+      <div class="field"><label class="field-label">Cakupan DPK</label>
+        <label class="chk-item" style="display:flex;margin:4px 0;"><input type="radio" name="expCak" value="semua" checked> <span>Semua DPK (aktif dan nonaktif) <span class="field-hint">sama dengan tabel</span></span></label>
+        <label class="chk-item" style="display:flex;margin:4px 0;"><input type="radio" name="expCak" value="aktif"> <span>Hanya DPK berstatus aktif</span></label>
+        <label class="chk-item" style="display:flex;margin:4px 0;"><input type="radio" name="expCak" value="bertugas"> <span>DPK aktif yang bertugas pada tahun akademik berjalan</span></label>
+      </div>
+      <label class="chk-item" style="display:flex;margin:6px 0;"><input type="checkbox" id="expIkutCari"> <span>Ikuti pencarian dan pilihan pelatihan di layar <span class="field-hint" id="expCariInfo"></span></span></label>
+      <div class="field-row"><div class="field"><label>Selesai sejak (opsional)</label><input type="date" id="expDari"></div><div class="field"><label>Mulai sampai (opsional)</label><input type="date" id="expSampai"></div></div>
+      <div class="field"><label class="field-label">Format</label><select id="expFormat"><option value="xlsx">Excel (.xlsx)</option><option value="csv">CSV</option></select></div>
+      <div class="field-hint">Berkas selalu memuat kolom Status DPK dan Bertugas Tahun Ini, sehingga bisa disaring sendiri di Excel.</div>
+    </div>
+    <div class="modal-foot"><button class="btn" onclick="closeModal('modalExpRiw')">Batal</button><button class="btn btn-primary" onclick="pelRiwEksporKirim()">Ekspor</button></div>
+  </div>
+</div>
 <div class="modal-backdrop" id="modalHelp">
   <div class="modal" style="width:520px; max-width:96vw;">
     <div class="modal-head"><h3 id="helpTitle">Bantuan</h3><div class="icon-btn" onclick="closeModal('modalHelp')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div></div>
@@ -3764,8 +3782,23 @@ function pelKReload(){ pelKTable.state.page = 1; pelKTable.load(); }
 function pelSetStatus(v){ document.getElementById("pelKStatus").value = v; pelKReload(); }
 function pelKFilters_(){ return { search:pelKTable.state.search, kodeWahana:document.getElementById("pelKWahana").value, kodePelatihan:document.getElementById("pelKPelatihan").value,
   status:document.getElementById("pelKStatus").value, hanyaBertugas:document.getElementById("pelKBertugas").checked }; }
-async function pelExport(jenis, format){
-  const filters = jenis==="riwayat" ? { kodePelatihan:document.getElementById("pelRPelatihan").value } : pelKFilters_();
+function pelRiwOpenExport(){
+  var q = document.getElementById("pelRSearch").value.trim(), pel = document.getElementById("pelRPelatihan"), pelNama = pel.value ? pel.options[pel.selectedIndex].text : "";
+  var info = [q ? "pencarian \u201c" + q + "\u201d" : "", pelNama ? "pelatihan " + pelNama : ""].filter(Boolean).join(", ");
+  document.getElementById("expCariInfo").textContent = info ? "(" + info + ")" : "(tidak ada pencarian aktif)";
+  document.getElementById("expIkutCari").checked = !!info;
+  openModalId("modalExpRiw");
+}
+async function pelRiwEksporKirim(){
+  var cak = (document.querySelector('input[name="expCak"]:checked') || {}).value || "semua";
+  var ikut = document.getElementById("expIkutCari").checked;
+  var f = { cakupan: cak, dari: document.getElementById("expDari").value, sampai: document.getElementById("expSampai").value };
+  if(ikut){ f.search = document.getElementById("pelRSearch").value.trim(); f.kodePelatihan = document.getElementById("pelRPelatihan").value; }
+  closeModal("modalExpRiw");
+  await pelExport("riwayat", document.getElementById("expFormat").value, f);
+}
+async function pelExport(jenis, format, filtersRiwayat){
+  const filters = jenis==="riwayat" ? (filtersRiwayat || { cakupan:"semua" }) : Object.assign(pelKFilters_(), { termasukNonaktif: document.getElementById("pelExpNonaktif").checked });
   const winRef = window.open("", "_blank");
   if(winRef){ winRef.document.write("Menyiapkan berkas, mohon tunggu\u2026"); }
   showToast("Menyiapkan berkas " + format.toUpperCase() + "\u2026");
@@ -3773,7 +3806,7 @@ async function pelExport(jenis, format){
     const res = await callApi("API_exportPelatihan", sessionToken, jenis, filters, format);
     if(!res.success){ showToast(res.message || "Gagal mengekspor data"); if(winRef) winRef.close(); return; }
     if(winRef){ winRef.location.href = res.url; } else { window.open(res.url, "_blank"); }
-    showToast("Berkas siap diunduh");
+    showToast("Berkas siap: " + (res.jumlah != null ? res.jumlah + " baris, " : "") + (res.cakupanLabel || ""));
   }catch(e){ showToast("Gagal mengekspor: "+e.message); if(winRef) winRef.close(); }
 }
 
