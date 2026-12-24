@@ -1767,6 +1767,31 @@
           <div class="pill-tab" data-tab="kualitas">Kualitas Data</div>
           <div class="pill-tab" data-tab="cache">Kecepatan &amp; Cache</div>
           <div class="pill-tab" data-tab="tampilan">Tampilan &amp; Landing Page</div>
+          <div class="pill-tab" data-tab="templateba">Template Berita Acara</div>
+        </div>
+        <div id="pgn-templateba" style="display:none;">
+          <div class="card pgn-card">
+            <h4>Template Berita Acara Prayudisium</h4>
+            <div class="sub">Tempel alamat Google Docs template. Dokumen harus berformat Google Docs dan dapat diakses akun pemilik aplikasi (yang men-deploy Apps Script).</div>
+            <div class="field"><label class="field-label">Tautan Google Docs</label><input id="batPrayudisiumUrl" placeholder="https://docs.google.com/document/d/.../edit" oninput="batDirty_('Prayudisium')"></div>
+            <div class="field-hint" id="batPrayudisiumSumber"></div>
+            <div class="pgn-actions"><button class="btn btn-primary" onclick="batSimpan_('Prayudisium')">Simpan &amp; periksa</button><button class="btn" onclick="batPeriksa_('Prayudisium')">Periksa template</button><button class="btn" onclick="batPratinjau_('Prayudisium')">Pratinjau PDF (data contoh)</button><button class="btn" id="batPrayudisiumBuka" onclick="batBuka_('Prayudisium')">Buka template</button></div>
+            <div id="batPrayudisiumHasil" style="margin-top:10px;"></div>
+          </div>
+          <div class="card pgn-card">
+            <h4>Template Berita Acara Yudisium</h4>
+            <div class="sub">Tempel alamat Google Docs template. Dokumen harus berformat Google Docs dan dapat diakses akun pemilik aplikasi (yang men-deploy Apps Script).</div>
+            <div class="field"><label class="field-label">Tautan Google Docs</label><input id="batYudisiumUrl" placeholder="https://docs.google.com/document/d/.../edit" oninput="batDirty_('Yudisium')"></div>
+            <div class="field-hint" id="batYudisiumSumber"></div>
+            <div class="pgn-actions"><button class="btn btn-primary" onclick="batSimpan_('Yudisium')">Simpan &amp; periksa</button><button class="btn" onclick="batPeriksa_('Yudisium')">Periksa template</button><button class="btn" onclick="batPratinjau_('Yudisium')">Pratinjau PDF (data contoh)</button><button class="btn" id="batYudisiumBuka" onclick="batBuka_('Yudisium')">Buka template</button></div>
+            <div id="batYudisiumHasil" style="margin-top:10px;"></div>
+          </div>
+          <div class="card pgn-card">
+            <h4>Daftar placeholder</h4>
+            <div class="sub">Tulis di template persis seperti di bawah, dengan kurung kurawal ganda. Klik placeholder untuk menyalin. Akhiran <b>prayudisium</b>/<b>yudisium</b> mengikuti jenis acara. Tabel peserta dikenali lewat header kolom <b>No | NIM | Nama</b>; baris contoh di bawah header akan diisi otomatis.</div>
+            <div id="batKatalog"></div>
+            <div class="field-hint" style="margin-top:10px;">Tips: pakai satu placeholder per tempat, jangan diformat sebagian (mis. sebagian huruf tebal) agar tidak terpecah. Placeholder juga dikenali di header/footer saat pemeriksaan, tetapi hanya isi dokumen yang diganti.</div>
+          </div>
         </div>
         <div id="pgn-cadangan">
           <div class="card pgn-card">
@@ -2964,10 +2989,16 @@
   <div class="modal" style="width:760px; max-width:97vw;">
     <div class="modal-head"><h3 id="kwjFormTitle">Catat Kewajiban</h3><div class="icon-btn" onclick="closeModal('modalKwj')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div></div>
     <div class="modal-body" style="max-height:74vh; overflow:auto;">
-      <div class="field"><label class="field-label">Mahasiswa *</label><div class="kss" id="kssMhs"><input class="kss-in" placeholder="Ketik NIM atau nama&hellip;" autocomplete="off"><div class="kss-list"></div></div></div>
+      <div class="field"><label class="field-label" id="kwjMhsLabel">Mahasiswa * <span class="field-hint">(boleh lebih dari satu: otomatis menjadi kelompok)</span></label>
+        <div class="kss" id="kssMhs"><input class="kss-in" placeholder="Ketik NIM atau nama lalu Enter untuk menambah&hellip;" autocomplete="off"><div class="kss-list"></div></div>
+        <div id="kwjChips" style="margin-top:6px;"></div>
+        <div style="margin-top:4px;"><a class="dd-num" id="kwjTempelLink" onclick="kwjTempelToggle_()" style="cursor:pointer;">Tempel banyak NIM sekaligus</a></div>
+        <div id="kwjTempelBox" style="display:none;margin-top:6px;"><textarea id="kwjTempel" rows="3" placeholder="Satu NIM per baris, atau dipisah koma/spasi"></textarea><button class="btn btn-sm" style="margin-top:4px;" onclick="kwjTempelTambah_()">Tambahkan</button></div>
+      </div>
+      <label class="chk-item" id="kwjKelWrap" style="display:none;"><input type="checkbox" id="kwjTerapkanKel" checked> <span id="kwjKelTeks"></span></label>
       <div class="field-row">
         <div class="field"><label class="field-label">Jenis *</label><select id="kwjJenis" onchange="kwjJenisBerubah_(true)"></select></div>
-        <div class="field"><label class="field-label">Jumlah hari kerja *</label><input type="number" id="kwjJumlah" min="1" max="365"></div>
+        <div class="field"><label class="field-label">Jumlah hari kerja *</label><input type="number" id="kwjJumlah" min="1" max="365" oninput="this.dataset.auto=''"></div>
       </div>
       <div class="field-hint" id="kwjJenisHint" style="margin:-6px 0 10px;"></div>
       <div class="field-row">
@@ -2975,9 +3006,15 @@
         <div class="field"><label class="field-label">Batas waktu penyelesaian</label><input type="date" id="kwjBatas"></div>
       </div>
       <div class="field-row">
-        <div class="field"><label class="field-label">Dasar / nomor surat</label><input id="kwjDasar" placeholder="mis. Surat Dekan No. 12/2026"></div>
-        <div class="field"><label class="field-label">URL bukti (opsional)</label><input id="kwjUrl" placeholder="https://&hellip;"></div>
+        <div class="field"><label class="field-label">Tanggal mulai</label><input type="date" id="kwjMulai" onchange="kwjRentangBerubah_()"></div>
+        <div class="field"><label class="field-label">Tanggal selesai</label><input type="date" id="kwjSelesai" onchange="kwjRentangBerubah_()"></div>
       </div>
+      <div class="field-hint" id="kwjRentangHint" style="margin:-6px 0 10px;"></div>
+      <div class="field"><label class="field-label">Dasar / nomor surat</label><input id="kwjDasar" placeholder="mis. Surat Dekan No. 12/2026"></div>
+      <div class="field"><label class="field-label">Dokumen pendukung</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><input type="file" id="kwjFile" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" onchange="kwjUnggahDok_(this.files[0])" style="width:auto;flex:1;min-width:200px;"><span class="field-hint">PDF/JPG/PNG/Word, maks 8 MB</span></div>
+        <input id="kwjUrl" placeholder="atau tempel tautan (https://...)" style="margin-top:6px;" oninput="kwjUrlBerubah_()">
+        <div class="field-hint" id="kwjDokInfo"></div></div>
       <div class="field"><label class="field-label">Alasan / kronologi singkat</label><textarea id="kwjAlasan" rows="2"></textarea></div>
       <div class="field-row">
         <div class="field"><label class="field-label">Stase terkait</label><div class="kss" id="kssStase"><input class="kss-in" placeholder="Cari stase&hellip;" autocomplete="off"><div class="kss-list"></div></div></div>
@@ -3002,6 +3039,7 @@
         <div class="field"><label class="field-label">Tanggal selesai *</label><input type="date" id="kwjLakSelesai" onchange="kwjLakCek_()"></div>
       </div>
       <div class="field-hint" id="kwjLakHitung"></div>
+      <label class="chk-item" id="kwjLakKelWrap" style="display:none;"><input type="checkbox" id="kwjLakKel" checked> <span id="kwjLakKelTeks"></span></label>
       <div id="kwjLakBentrok"></div>
       <div class="field"><label class="field-label">Wahana tempat pelaksanaan</label><div class="kss" id="kssLakWahana"><input class="kss-in" placeholder="Cari rumah sakit&hellip;" autocomplete="off"><div class="kss-list"></div></div></div>
       <div class="field"><label class="field-label">Catatan</label><input id="kwjLakCatatan"></div>
@@ -5039,8 +5077,9 @@ function pgnOpen_(){
 }
 function pgnTab_(tab){
   document.querySelectorAll("#pgnTabs .pill-tab").forEach(function(t){ t.classList.toggle("active", t.dataset.tab === tab); });
-  ["cadangan","sampah","kualitas","cache","tampilan"].forEach(function(k){ document.getElementById("pgn-"+k).style.display = (k === tab) ? "" : "none"; });
+  ["cadangan","sampah","kualitas","cache","tampilan","templateba"].forEach(function(k){ document.getElementById("pgn-"+k).style.display = (k === tab) ? "" : "none"; });
   if(tab === "tampilan") lpfLoad_();
+  if(tab === "templateba") batLoad_();
   if(tab === "cadangan") cdgLoad_(); else if(tab === "sampah") smpTable.load();
 }
 /* ---------- Cadangan ---------- */
@@ -8518,7 +8557,7 @@ const kwjTable = createServerPagedTable({
   rowRenderFn: function(k){
     const pct = k.jumlah ? Math.min(100, Math.round(k.terlaksana * 100 / k.jumlah)) : 0;
     const lok = [k.stase, k.namaWahana].filter(Boolean).map(pelEsc_).join('<div class="field-hint">') + (k.stase && k.namaWahana ? '</div>' : "");
-    return '<tr><td>'+kwjMhsCell_(k)+'</td><td>'+pelEsc_(k.namaJenis)+'<div class="field-hint">'+pelEsc_(k.kategori)+(k.hanyaLibur?" \u00b7 saat libur stase":"")+'</div></td><td>'+(lok||"-")+'</td>' +
+    return '<tr><td>'+kwjMhsCell_(k)+'</td><td>'+pelEsc_(k.namaJenis)+'<div class="field-hint">'+pelEsc_(k.kategori)+(k.hanyaLibur?" \u00b7 saat libur stase":"")+'</div>'+(k.idKelompok?'<div class="field-hint">Kelompok '+pelEsc_(k.idKelompok)+' \u00b7 '+k.anggota+' orang</div>':"")+'</td><td>'+(lok||"-")+(k.mulai?'<div class="field-hint">'+pelTgl_(k.mulai)+' - '+pelTgl_(k.selesai)+'</div>':"")+'</td>' +
       '<td>'+k.terlaksana+' / '+k.jumlah+' hari<div class="kwj-prog"><i style="width:'+pct+'%"></i></div></td><td>'+kwjBatasTxt_(k)+'</td><td>'+kwjStatusBadge_(k)+'</td>' +
       '<td style="white-space:nowrap;"><button class="btn btn-sm" onclick="kwjDetail_(\''+k.id+'\')">Detail</button> '+
       (k.terbuka ? '<button class="btn btn-sm btn-primary" onclick="kwjOpenLak_(\''+k.id+'\')">Catat</button> ' : '')+
@@ -8545,25 +8584,81 @@ var kwjLakDeb_ = null; function kwjLakSearchInput(v){ clearTimeout(kwjLakDeb_); 
 
 /* ---------- form catatan ---------- */
 function kwjHariIni_(){ const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+/* ---------- kelompok mahasiswa, rentang, dokumen ---------- */
+function kwjChips_(){
+  var box = document.getElementById("kwjChips"), lk = KWJ.lk, list = KWJ.nimList || [];
+  var nama = {}; if(lk) lk.mahasiswa.forEach(function(m){ nama[String(m.nim).toUpperCase()] = m.nama; });
+  box.innerHTML = list.map(function(n){ return '<span class="kwj-win" style="cursor:default;">' + pelEsc_(n) + ' - ' + pelEsc_(nama[String(n).toUpperCase()] || "") + (KWJ.formId ? "" : ' <b style="cursor:pointer;" onclick="kwjHapusMhs_(\'' + pelEsc_(n) + '\')">&times;</b>') + '</span>'; }).join("") + (list.length > 1 ? '<div class="field-hint">' + list.length + ' mahasiswa: disimpan sebagai satu kelompok (saldo dihitung per orang).</div>' : "");
+}
+function kwjTambahMhs_(nim){ KWJ.nimList = KWJ.nimList || []; if(KWJ.nimList.some(function(x){ return String(x).toUpperCase() === String(nim).toUpperCase(); })) return; if(KWJ.nimList.length >= 200){ showToast("Maksimal 200 mahasiswa per kelompok"); return; } KWJ.nimList.push(nim); kwjChips_(); }
+function kwjHapusMhs_(nim){ KWJ.nimList = (KWJ.nimList || []).filter(function(x){ return x !== nim; }); kwjChips_(); }
+function kwjTempelToggle_(){ var b = document.getElementById("kwjTempelBox"); b.style.display = b.style.display === "none" ? "" : "none"; }
+function kwjTempelTambah_(){
+  var tokens = document.getElementById("kwjTempel").value.split(/[\s,;]+/).filter(Boolean), peta = {};
+  KWJ.lk.mahasiswa.forEach(function(m){ peta[String(m.nim).toUpperCase()] = m.nim; });
+  var tak = []; tokens.forEach(function(t){ var k = peta[t.toUpperCase()]; if(k) kwjTambahMhs_(k); else tak.push(t); });
+  document.getElementById("kwjTempel").value = tak.join("\n");
+  showToast(tak.length ? tak.length + " NIM tidak ditemukan (tetap di kotak)" : "Semua NIM ditambahkan");
+}
+function kwjHariRentang_(a, b){
+  if(!a || !b || b < a) return 0; var lib = {}; ((KWJ.lk && KWJ.lk.libur) || []).forEach(function(x){ lib[x] = 1; });
+  var n = 0, t = new Date(a + "T00:00:00Z"), e = new Date(b + "T00:00:00Z").getTime();
+  if((e - t.getTime()) / 86400000 > 800) return 0;
+  for(; t.getTime() <= e; t = new Date(t.getTime() + 86400000)){ if(t.getUTCDay() !== 0 && !lib[t.toISOString().slice(0,10)]) n++; }
+  return n;
+}
+function kwjRentangBerubah_(){
+  var a = document.getElementById("kwjMulai").value, b = document.getElementById("kwjSelesai").value, h = document.getElementById("kwjRentangHint");
+  if(a && b && b < a){ h.textContent = "Tanggal selesai sebelum tanggal mulai."; return; }
+  if(a && b){ var n = kwjHariRentang_(a, b); h.textContent = "Rentang ini memuat " + n + " hari kerja."; var j = document.getElementById("kwjJumlah"); if(!j.value || j.dataset.auto === "1"){ j.value = n; j.dataset.auto = "1"; } }
+}
+function kwjUrlBerubah_(){
+  var u = document.getElementById("kwjUrl").value.trim(), info = document.getElementById("kwjDokInfo");
+  if(!u){ KWJ.namaDok = ""; info.textContent = ""; return; }
+  info.innerHTML = (KWJ.namaDok ? 'Dokumen: <b>' + pelEsc_(KWJ.namaDok) + '</b> \u00b7 ' : "") + '<a href="' + pelEsc_(u) + '" target="_blank" rel="noopener">buka tautan</a>';
+}
+function kwjUnggahDok_(file){
+  if(!file) return;
+  if(file.size > 8 * 1024 * 1024){ showToast("Berkas terlalu besar (maks 8 MB)"); document.getElementById("kwjFile").value = ""; return; }
+  var info = document.getElementById("kwjDokInfo"); info.textContent = "Mengunggah " + file.name + "\u2026";
+  var fr = new FileReader();
+  fr.onload = async function(){
+    try{
+      var res = await callApi("API_kwjUploadDokumen", sessionToken, file.name, fr.result);
+      if(!res.success){ info.textContent = ""; showToast(res.message || "Gagal mengunggah"); return; }
+      document.getElementById("kwjUrl").value = res.url; KWJ.namaDok = res.nama; kwjUrlBerubah_();
+      if(!res.dibagi) info.insertAdjacentHTML("beforeend", ' <span style="color:#B4531F;">(berkas privat: hanya akun pemilik aplikasi yang bisa membuka)</span>');
+      showToast("Dokumen terunggah");
+    } catch(e){ info.textContent = ""; showToast("Gagal mengunggah: " + e.message); }
+  };
+  fr.readAsDataURL(file);
+}
 async function kwjOpenForm(id){
   await kwjAda_(); if(!KWJ.lk) return;
   kwjIsiSS_();
   KWJ.formId = id || null;
   document.getElementById("kwjFormTitle").textContent = id ? "Ubah Catatan Kewajiban" : "Catat Kewajiban";
   document.getElementById("kwjJenis").innerHTML = KWJ.lk.jenis.filter(function(j){ return j.aktif; }).map(function(j){ return '<option value="'+pelEsc_(j.kode)+'">'+pelEsc_(j.nama)+'</option>'; }).join("");
-  ["kwjJumlah","kwjBatas","kwjDasar","kwjUrl","kwjAlasan","kwjCatatan"].forEach(function(x){ document.getElementById(x).value = ""; });
+  ["kwjJumlah","kwjBatas","kwjMulai","kwjSelesai","kwjDasar","kwjUrl","kwjAlasan","kwjCatatan","kwjFile","kwjTempel"].forEach(function(x){ document.getElementById(x).value = ""; });
+  KWJ.nimList = []; KWJ.namaDok = ""; document.getElementById("kwjDokInfo").textContent = ""; document.getElementById("kwjKelWrap").style.display = "none"; document.getElementById("kwjTempelBox").style.display = "none";
+  document.getElementById("kwjTempelLink").style.display = id ? "none" : ""; document.getElementById("kssMhs").style.display = id ? "none" : ""; kwjChips_();
+  kssOnChange_("kssMhs", function(v){ if(v){ kwjTambahMhs_(v); kssSet_("kssMhs", ""); var inp = document.querySelector("#kssMhs .kss-in"); if(inp) inp.focus(); } });
+  document.getElementById("kwjRentangHint").textContent = "Opsional: masa/rencana pelaksanaan. Jumlah hari terisi otomatis dari rentang (Senin-Sabtu, tanpa hari libur terdaftar) bila dikosongkan.";
   document.getElementById("kwjDitetapkan").value = kwjHariIni_(); document.getElementById("kwjBatalkan").checked = false;
   document.getElementById("kwjJendelaBox").style.display = "none"; document.getElementById("kwjBatalWrap").style.display = id ? "" : "none";
-  ["kssMhs","kssStase","kssWahana","kssDpk"].forEach(function(x){ kssSet_(x, ""); });
+  ["kssStase","kssWahana","kssDpk"].forEach(function(x){ kssSet_(x, ""); });
   document.getElementById("kwjSimpanBtn").textContent = "Simpan";
   if(id){
     const res = await callApi("API_kwjGetDetail", sessionToken, id);
     if(!res.success){ showToast(res.message || "Gagal memuat catatan"); return; }
     const k = res.data;
     if(!Array.prototype.some.call(document.getElementById("kwjJenis").options, function(o){ return o.value === k.kodeJenis; })){ document.getElementById("kwjJenis").insertAdjacentHTML("beforeend", '<option value="'+pelEsc_(k.kodeJenis)+'">'+pelEsc_(k.namaJenis)+' (nonaktif)</option>'); }
-    kssSet_("kssMhs", k.nim); document.getElementById("kwjJenis").value = k.kodeJenis; document.getElementById("kwjJumlah").value = k.jumlah;
+    KWJ.nimList = [k.nim]; kwjChips_();
+    if(k.idKelompok && res.kelompok && res.kelompok.length > 1){ document.getElementById("kwjKelWrap").style.display = ""; document.getElementById("kwjKelTeks").textContent = "Terapkan perubahan ke seluruh anggota kelompok " + k.idKelompok + " (" + res.kelompok.length + " mahasiswa)"; document.getElementById("kwjTerapkanKel").checked = false; }
+    document.getElementById("kwjMulai").value = k.mulai || ""; document.getElementById("kwjSelesai").value = k.selesai || ""; document.getElementById("kwjUrl").value = k.urlBukti || ""; KWJ.namaDok = k.namaDokumen || ""; kwjUrlBerubah_();
+    document.getElementById("kwjJenis").value = k.kodeJenis; document.getElementById("kwjJumlah").value = k.jumlah;
     document.getElementById("kwjDitetapkan").value = k.ditetapkan; document.getElementById("kwjBatas").value = k.batas; document.getElementById("kwjDasar").value = k.dasar;
-    document.getElementById("kwjUrl").value = k.urlBukti; document.getElementById("kwjAlasan").value = k.alasan; document.getElementById("kwjCatatan").value = k.catatan;
+    document.getElementById("kwjAlasan").value = k.alasan; document.getElementById("kwjCatatan").value = k.catatan;
     kssSet_("kssStase", k.stase); kssSet_("kssWahana", k.kodeWahana); kssSet_("kssDpk", k.kodeDpk); document.getElementById("kwjBatalkan").checked = (k.status === "Dibatalkan");
   }
   kwjJenisBerubah_(!id);
@@ -8580,7 +8675,7 @@ function kwjJenisBerubah_(isiHari){
   document.getElementById("kwjJenisHint").textContent = info.join(". ");
 }
 async function kwjCekJendela_(){
-  const nim = kssGet_("kssMhs"); if(!nim){ showToast("Pilih mahasiswa dari daftar terlebih dahulu"); return; }
+  const nim = (KWJ.nimList || [])[0]; if(!nim){ showToast("Tambahkan mahasiswa terlebih dahulu"); return; }
   const box = document.getElementById("kwjJendelaBox"); box.style.display = ""; box.textContent = "Memeriksa jadwal rotasi\u2026";
   const res = await callApi("API_kwjCekJadwal", sessionToken, { nim:nim });
   if(!res.success){ box.textContent = res.message || "Gagal"; return; }
@@ -8596,21 +8691,28 @@ function kwjJendelaHtml_(res, klik){
 }
 async function kwjSimpan_(){
   const btn = document.getElementById("kwjSimpanBtn");
-  const nim = kssGet_("kssMhs"); if(!nim){ showToast("Pilih mahasiswa dari daftar"); return; }
-  const data = { id:KWJ.formId, nim:nim, kodeJenis:document.getElementById("kwjJenis").value, jumlah:document.getElementById("kwjJumlah").value, ditetapkan:document.getElementById("kwjDitetapkan").value,
+  if(!(KWJ.nimList || []).length){ showToast("Tambahkan minimal satu mahasiswa dari daftar"); return; }
+  const data = { id:KWJ.formId, nim:KWJ.nimList[0], nimList:KWJ.nimList.slice(), mulai:document.getElementById("kwjMulai").value, selesai:document.getElementById("kwjSelesai").value, namaDokumen:KWJ.namaDok || "", terapkanKelompok:document.getElementById("kwjTerapkanKel").checked, kodeJenis:document.getElementById("kwjJenis").value, jumlah:document.getElementById("kwjJumlah").value, ditetapkan:document.getElementById("kwjDitetapkan").value,
     batas:document.getElementById("kwjBatas").value, dasar:document.getElementById("kwjDasar").value, alasan:document.getElementById("kwjAlasan").value, stase:kssGet_("kssStase"), kodeWahana:kssGet_("kssWahana"),
     kodeDpk:kssGet_("kssDpk"), urlBukti:document.getElementById("kwjUrl").value, catatan:document.getElementById("kwjCatatan").value, batalkan:document.getElementById("kwjBatalkan").checked };
   btn.disabled = true; btn.textContent = "Menyimpan\u2026";
   try{
     const res = await callApi("API_kwjSimpan", sessionToken, data);
     if(!res.success){ showToast(res.message || "Gagal menyimpan"); return; }
-    closeModal("modalKwj"); showToast(res.message || "Tersimpan"); kwjRefresh_();
+    closeModal("modalKwj"); showToast((res.message || "Tersimpan") + (res.peringatan && res.peringatan.length ? " Peringatan: " + res.peringatan.slice(0,3).join("; ") + (res.peringatan.length > 3 ? " dst." : "") : "")); kwjRefresh_();
   } finally { btn.disabled = false; btn.textContent = "Simpan"; }
 }
 async function kwjHapus_(id){
-  const ok = await appConfirm({ variant:"danger", title:"Hapus catatan kewajiban?", text:"Catatan " + id + " beserta log pelaksanaannya akan dipindah ke Sampah (bisa dipulihkan 90 hari).", okLabel:"Hapus" });
-  if(!ok) return;
-  const res = await callApi("API_kwjHapus", sessionToken, id);
+  var semua = false;
+  const det = await callApi("API_kwjGetDetail", sessionToken, id);
+  if(det.success && det.kelompok && det.kelompok.length > 1){
+    semua = await appConfirm({ variant:"danger", title:"Hapus seluruh kelompok?", text:"Catatan ini bagian dari kelompok " + det.data.idKelompok + " (" + det.kelompok.length + " mahasiswa). Pilih Hapus semua untuk menghapus SEMUA anggota; Batal untuk memilih hapus satu catatan saja.", okLabel:"Hapus semua" });
+  }
+  if(!semua){
+    const ok = await appConfirm({ variant:"danger", title:"Hapus catatan kewajiban?", text:"Catatan " + id + " beserta log pelaksanaannya akan dipindah ke Sampah (bisa dipulihkan 90 hari).", okLabel:"Hapus" });
+    if(!ok) return;
+  }
+  const res = await callApi("API_kwjHapus", sessionToken, id, semua);
   showToast(res.message || (res.success ? "Dihapus" : "Gagal")); if(res.success) kwjRefresh_();
 }
 
@@ -8624,7 +8726,11 @@ async function kwjOpenLak_(id){
   ["kwjLakMulai","kwjLakSelesai","kwjLakCatatan"].forEach(function(x){ document.getElementById(x).value = ""; });
   document.getElementById("kwjLakHitung").textContent = ""; document.getElementById("kwjLakBentrok").innerHTML = "";
   kssSet_("kssLakWahana", k.kodeWahana);
+  var kw = document.getElementById("kwjLakKelWrap");
+  if(k.idKelompok && res.kelompok && res.kelompok.length > 1){ var aktif = res.kelompok.filter(function(x){ return x.saldo > 0; }).length; kw.style.display = ""; document.getElementById("kwjLakKelTeks").textContent = "Catat untuk seluruh anggota kelompok " + k.idKelompok + " yang masih punya saldo (" + aktif + " orang). Anggota yang bentrok/melebihi saldo dilewati dan dilaporkan."; document.getElementById("kwjLakKel").checked = true; } else kw.style.display = "none";
+  if(k.mulai && k.selesai){ document.getElementById("kwjLakMulai").value = k.mulai; document.getElementById("kwjLakSelesai").value = k.selesai; }
   openModalId("modalKwjLak");
+  if(k.mulai && k.selesai) kwjLakCek_();
   const j = await callApi("API_kwjCekJadwal", sessionToken, { nim:k.nim });
   document.getElementById("kwjLakJendela").innerHTML = j.success ? '<div class="kwj-box">' + kwjJendelaHtml_(j, true) + '<div class="field-hint" style="margin-top:4px;">Klik jendela untuk mengisi tanggal (maksimal sebanyak sisa hari).</div></div>' : "";
 }
@@ -8657,7 +8763,7 @@ async function kwjLakSimpan_(){
   btn.disabled = true; btn.textContent = "Menyimpan\u2026";
   try{
     const res = await callApi("API_kwjCatatPelaksanaan", sessionToken, { idKwj:k.id, mulai:document.getElementById("kwjLakMulai").value, selesai:document.getElementById("kwjLakSelesai").value,
-      kodeWahana:kssGet_("kssLakWahana"), catatan:document.getElementById("kwjLakCatatan").value, abaikanKonflik: !!(ab && ab.checked), stase:k.stase });
+      kodeWahana:kssGet_("kssLakWahana"), catatan:document.getElementById("kwjLakCatatan").value, abaikanKonflik: !!(ab && ab.checked), stase:k.stase, untukKelompok: document.getElementById("kwjLakKelWrap").style.display !== "none" && document.getElementById("kwjLakKel").checked });
     if(!res.success){ showToast(res.message || "Gagal menyimpan"); return; }
     closeModal("modalKwjLak"); showToast(res.message || "Tersimpan"); kwjRefresh_();
     if(document.getElementById("modalKwjDetail").classList.contains("open")) kwjDetail_(k.id);
@@ -8685,9 +8791,10 @@ async function kwjDetail_(id){
     '<div class="table-wrap" style="margin-top:10px;"><table><tbody>' +
     baris("ID", pelEsc_(k.id)) + baris("Jenis", pelEsc_(k.namaJenis) + ' <span class="field-hint">' + pelEsc_(k.kategori) + (k.hanyaLibur ? " \u00b7 saat libur stase" : "") + '</span>') +
     baris("Kewajiban", k.jumlah + " hari kerja \u00b7 terlaksana " + k.terlaksana + " \u00b7 <b>sisa " + k.saldo + "</b>") +
-    baris("Ditetapkan / batas", pelTgl_(k.ditetapkan) + " / " + pelTgl_(k.batas)) + baris("Dasar / nomor surat", pelEsc_(k.dasar || "-")) + baris("Alasan", pelEsc_(k.alasan || "-")) +
+    baris("Ditetapkan / batas", pelTgl_(k.ditetapkan) + " / " + pelTgl_(k.batas)) + (k.mulai ? baris("Rentang tanggal", pelTgl_(k.mulai) + " s.d. " + pelTgl_(k.selesai)) : "") +
+    (res.kelompok && res.kelompok.length > 1 ? baris("Kelompok " + pelEsc_(k.idKelompok), res.kelompok.map(function(x){ return pelEsc_(x.nama) + " (" + pelEsc_(x.nim) + ", sisa " + x.saldo + ")"; }).join("<br>")) : "") + baris("Dasar / nomor surat", pelEsc_(k.dasar || "-")) + baris("Alasan", pelEsc_(k.alasan || "-")) +
     baris("Stase", pelEsc_(k.stase || "-")) + baris("Wahana RS", pelEsc_(k.namaWahana || "-")) + baris("DPK terkait", pelEsc_(k.namaDpk || "-")) +
-    baris("Bukti", k.urlBukti ? '<a href="'+pelEsc_(k.urlBukti)+'" target="_blank" rel="noopener">Buka bukti</a>' : "-") + baris("Catatan", pelEsc_(k.catatan || "-")) + baris("Dicatat", pelEsc_(k.dibuatOleh || "-")) +
+    baris("Dokumen", k.urlBukti ? '<a href="'+pelEsc_(k.urlBukti)+'" target="_blank" rel="noopener">'+pelEsc_(k.namaDokumen || "Buka dokumen")+'</a>' : "-") + baris("Catatan", pelEsc_(k.catatan || "-")) + baris("Dicatat", pelEsc_(k.dibuatOleh || "-")) +
     '</tbody></table></div>' +
     '<div class="kwj-box"><b>Proyeksi</b> (tampilan saja, tidak mengubah status tepat waktu): sisa kewajiban mahasiswa ini '+p.sisaHari+' hari kerja; rotasi terakhir selesai '+(p.rotasiTerakhirSelesai ? pelTgl_(p.rotasiTerakhirSelesai) : "-")+'; perkiraan selesai <b>'+(p.perkiraanSelesai ? pelTgl_(p.perkiraanSelesai) : "-")+'</b>.</div>' +
     '<h4 style="margin:14px 0 6px;">Riwayat pelaksanaan</h4><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Hari kerja</th><th>Catatan</th><th></th></tr></thead><tbody>'+lk+'</tbody></table></div>';
@@ -8761,7 +8868,7 @@ var KWJ_ALIAS_ = {
   nim:["nim","nim coass","nim mahasiswa"], jenis:["jenis","jenis kewajiban","kode jenis","jenis sanksi"], jumlah:["jumlah hari","jumlah","hari","jumlah hari kerja"],
   ditetapkan:["tanggal ditetapkan","tgl ditetapkan","tanggal","tanggal sk"], batas:["batas waktu","batas","deadline","batas penyelesaian"],
   dasar:["dasar / nomor surat","dasar","nomor surat","no surat","dasar surat"], alasan:["alasan","kronologi"], stase:["stase","nama stase"],
-  wahana:["wahana","rumah sakit","wahana rs","nama wahana"], dpk:["dpk","kode dpk","dpk terkait"], terlaksana:["hari terlaksana","terlaksana","sudah dilaksanakan","hari sudah dilaksanakan"],
+  wahana:["wahana","rumah sakit","wahana rs","nama wahana"], mulai:["tanggal mulai","tgl mulai","mulai"], selesai:["tanggal selesai","tgl selesai","selesai"], dokumen:["dokumen","url dokumen","link dokumen","url bukti"], dpk:["dpk","kode dpk","dpk terkait"], terlaksana:["hari terlaksana","terlaksana","sudah dilaksanakan","hari sudah dilaksanakan"],
   tglTerlaksana:["tanggal terlaksana","tgl terlaksana","tanggal pelaksanaan"], catatan:["catatan","keterangan"]
 };
 function kwjImpPetakan_(matrix){
@@ -8771,7 +8878,7 @@ function kwjImpPetakan_(matrix){
   if(idx.nim < 0 || idx.jenis < 0 || idx.jumlah < 0 || idx.ditetapkan < 0){ showToast("Judul kolom wajib tidak ditemukan: NIM, Jenis, Jumlah Hari, Tanggal Ditetapkan"); return []; }
   return matrix.slice(1).filter(function(r){ return r.some(function(c){ return String(c==null?"":c).trim() !== ""; }); }).map(function(r){
     const o = {}; Object.keys(idx).forEach(function(k){ o[k] = idx[k] >= 0 ? (r[idx[k]] == null ? "" : r[idx[k]]) : ""; });
-    ["ditetapkan","batas","tglTerlaksana"].forEach(function(k){ if(o[k] instanceof Date) o[k] = o[k].getFullYear() + "-" + String(o[k].getMonth()+1).padStart(2,"0") + "-" + String(o[k].getDate()).padStart(2,"0"); });
+    ["ditetapkan","batas","mulai","selesai","tglTerlaksana"].forEach(function(k){ if(o[k] instanceof Date) o[k] = o[k].getFullYear() + "-" + String(o[k].getMonth()+1).padStart(2,"0") + "-" + String(o[k].getDate()).padStart(2,"0"); });
     return o; });
 }
 function kwjOpenImpor(){
@@ -8811,12 +8918,61 @@ async function kwjImpCommit(){
 }
 async function kwjImpTemplate(){
   try{ await pelLoadXlsx_();
-    const ws = XLSX.utils.aoa_to_sheet([["NIM","Jenis","Jumlah Hari","Tanggal Ditetapkan","Batas Waktu","Dasar / Nomor Surat","Alasan","Stase","Wahana","DPK","Hari Terlaksana","Tanggal Terlaksana","Catatan"],
-      ["2025001","Ganti hari (izin / tidak hadir)",6,"2026-10-01","2026-12-31","Surat 12/2026","Izin sakit 6 hari","Bedah","RS Contoh","DK_1",2,"2026-11-15",""]]);
+    const ws = XLSX.utils.aoa_to_sheet([["NIM","Jenis","Jumlah Hari","Tanggal Ditetapkan","Batas Waktu","Tanggal Mulai","Tanggal Selesai","Dasar / Nomor Surat","Alasan","Stase","Wahana","DPK","Dokumen","Hari Terlaksana","Tanggal Terlaksana","Catatan"],
+      ["2025001","Ganti hari (izin / tidak hadir)",6,"2026-10-01","2026-12-31","2027-01-04","2027-01-09","Surat 12/2026","Izin sakit 6 hari","Bedah","RS Contoh","DK_1","https://drive.google.com/...",2,"2026-11-15",""]]);
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Kewajiban"); XLSX.writeFile(wb, "Template_Impor_Kewajiban_Sanksi.xlsx");
   } catch(e){ showToast(e.message); }
 }
 
+/* ===== Template Berita Acara (Pengaturan) ===== */
+var BAT = { data:null };
+async function batLoad_(){
+  var res = await callApi("API_getBaTemplate", sessionToken);
+  if(!res.success){ showToast(res.message || "Gagal memuat"); return; }
+  BAT.data = res.data;
+  ["Prayudisium","Yudisium"].forEach(function(k){
+    var d = res.data[k]; document.getElementById("bat"+k+"Url").value = d.masukan || d.url || "";
+    document.getElementById("bat"+k+"Sumber").textContent = d.sumber === "pengaturan" ? "Sumber: pengaturan ini." : d.sumber === "constants" ? "Sumber: Constants.gs (cadangan). Simpan tautan di sini untuk menggantikannya." : "Belum diatur: Berita Acara " + k + " belum bisa dibuat.";
+    document.getElementById("bat"+k+"Buka").style.display = d.url ? "" : "none";
+    if(d.id) batPeriksa_(k, true); else document.getElementById("bat"+k+"Hasil").innerHTML = "";
+  });
+  var kat = res.data.Prayudisium.katalog, kat2 = res.data.Yudisium.katalog;
+  var chip = function(k, ket, contoh, baru, wajib){ return '<div class="kwj-box" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;cursor:pointer;" onclick="batSalin_(\'' + k + '\')"><code>{{' + k + '}}</code><span>' + pelEsc_(ket) + (wajib ? ' <b>(penting)</b>' : '') + (baru ? ' <span class="badge badge-neutral">baru</span>' : '') + '</span><span class="field-hint">contoh: ' + pelEsc_(contoh) + '</span></div>'; };
+  document.getElementById("batKatalog").innerHTML = '<h4 style="margin:6px 0;">Prayudisium</h4>' + kat.map(function(x){ return chip(x.key, x.ket, x.contoh, x.baru, x.wajib); }).join("") +
+    '<h4 style="margin:14px 0 6px;">Yudisium</h4>' + kat2.map(function(x){ return chip(x.key, x.ket, x.contoh, x.baru, x.wajib); }).join("");
+}
+function batDirty_(k){ document.getElementById("bat"+k+"Hasil").innerHTML = '<div class="field-hint">Tautan diubah, klik Simpan &amp; periksa.</div>'; }
+function batSalin_(key){
+  var t = "{{" + key + "}}";
+  try{ navigator.clipboard.writeText(t).then(function(){ showToast("Disalin: " + t); }, function(){ showToast(t); }); } catch(e){ showToast(t); }
+}
+function batBuka_(k){ var d = BAT.data && BAT.data[k]; var u = document.getElementById("bat"+k+"Url").value; var id = d && d.url; if(id) window.open(id, "_blank", "noopener"); else if(/^https?:/.test(u)) window.open(u, "_blank", "noopener"); }
+function batRender_(k, r){
+  var kls = { ok:"ok", peringatan:"warn", gagal:"bad" }, lbl = { ok:"Valid", peringatan:"Perlu perhatian", gagal:"Bermasalah" };
+  var h = '<div>' + pelBadge_(kls[r.status] || "mut", lbl[r.status] || r.status) + ' ' + pelEsc_(r.pesan || "") + '</div>';
+  if(r.nama) h += '<div class="field-hint" style="margin-top:6px;">Dokumen: <b>' + pelEsc_(r.nama) + '</b>' + (r.diubah ? " \u00b7 diubah " + pelEsc_(r.diubah) : "") + ' \u00b7 ' + r.jumlahTabel + ' tabel \u00b7 tabel peserta ' + (r.tabelPeserta ? "ditemukan" : "TIDAK ditemukan") + '</div>';
+  if(r.ditemukan && r.ditemukan.length) h += '<div style="margin-top:6px;">' + r.ditemukan.map(function(x){ return '<span class="badge badge-neutral" style="margin:2px;">{{' + pelEsc_(x) + '}}</span>'; }).join("") + '</div>';
+  document.getElementById("bat"+k+"Hasil").innerHTML = h;
+}
+async function batPeriksa_(k, senyap){
+  if(!senyap) document.getElementById("bat"+k+"Hasil").innerHTML = '<div class="field-hint">Memeriksa dokumen\u2026</div>';
+  var res = await callApi("API_periksaBaTemplate", sessionToken, k);
+  if(!res.success){ document.getElementById("bat"+k+"Hasil").innerHTML = '<div class="pel-alert">' + pelEsc_(res.message || "Gagal memeriksa") + '</div>'; return; }
+  batRender_(k, res.data);
+}
+async function batSimpan_(k){
+  var res = await callApi("API_simpanBaTemplate", sessionToken, k, document.getElementById("bat"+k+"Url").value);
+  if(!res.success){ showToast(res.message || "Gagal menyimpan"); document.getElementById("bat"+k+"Hasil").innerHTML = '<div class="pel-alert">' + pelEsc_(res.message || "Gagal") + '</div>'; return; }
+  showToast(res.message || "Tersimpan"); await batLoad_();
+}
+async function batPratinjau_(k){
+  var w = window.open("", "_blank"); if(w) w.document.write("Menyiapkan pratinjau, mohon tunggu\u2026");
+  showToast("Membuat pratinjau PDF\u2026");
+  var res = await callApi("API_pratinjauBaTemplate", sessionToken, k);
+  if(!res.success){ if(w) w.close(); showToast(res.message || "Gagal membuat pratinjau"); return; }
+  if(w) w.location.href = res.url; else window.open(res.url, "_blank");
+  showToast("Pratinjau siap (data peserta fiktif)");
+}
 /* Ringkasan kewajiban di form edit mahasiswa (khusus admin) */
 async function mhsKwjMuat_(nim){
   var box = document.getElementById("mhsKwjBox"); if(!box) return; box.style.display = "none";
@@ -8842,7 +8998,7 @@ var HELP_ = {
   "jadwal": ["Jadwal stase per mahasiswa dan per periode. Gunakan filter untuk mempersempit tampilan."],
   "kalender": ["Kalender menampilkan stase berjalan per hari. Klik tanggal untuk melihat rinciannya."],
   "kewajiban": ["Catat kewajiban/sanksi mahasiswa (ganti hari, prolong, dll). Satuan hari = hari kerja Senin-Sabtu; hari libur diatur di tab Jenis & Kalender Kerja.", "Jenis berlabel hanya saat libur stase tidak boleh bertabrakan dengan rotasi mahasiswa; sistem menolak dan menampilkan jendela libur yang tersedia.", "Perkiraan selesai hanya proyeksi dan tidak mengubah penilaian lulus tepat waktu.", "Data lama dapat diimpor dari Excel di tab Laporan & Impor."],
-  "pengaturan": ["Cadangan: atur saklar dan interval hari. Sampah: pulihkan data yang terhapus. Kualitas Data: periksa data bermasalah.", "Tampilan & Landing Page: ubah teks, logo, dan foto halaman sambutan."]
+  "pengaturan": ["Template Berita Acara: tempel tautan Google Docs template prayudisium/yudisium, periksa kelengkapan placeholder, dan lihat pratinjau PDF dengan data contoh.", "Cadangan: atur saklar dan interval hari. Sampah: pulihkan data yang terhapus. Kualitas Data: periksa data bermasalah.", "Tampilan & Landing Page: ubah teks, logo, dan foto halaman sambutan."]
 };
 function helpOpen_(){
   var pg = (document.querySelector(".nav-item.active") || {}).dataset; pg = pg ? pg.page : "beranda";
